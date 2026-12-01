@@ -150,16 +150,18 @@ t.test('shell interpreter resolution', (t) => {
   t.test('traverses POSIX parent components on the filesystem', {
     skip: actualPlatform === 'win32',
   }, async (t) => {
-    const root = realpathSync.native(t.testdir({ file: '', physical: { child: {} } }))
+    const root = realpathSync.native(t.testdir({ file: '', physical: { child: {} }, fallback: {} }))
     symlinkSync('physical/child', path.join(root, 'alias..name'))
     const relative = path.relative(process.cwd(), root)
     const promiseSpawnMock = t.mock('../lib/index.js', { which: { sync: candidate => candidate } })
-    for (const [searchPath, directory] of [
-      [`${relative}/missing/..:${root}/file/..:${relative}/alias..name/..`, 'physical'],
-      [`${relative}/alias..name`, 'alias..name'],
+    for (const [entry, directory] of [
+      ['missing/..', 'fallback'],
+      ['file/..', 'fallback'],
+      ['alias..name/..', 'physical'],
+      ['alias..name', 'alias..name'],
     ]) {
-      await t.test(`uses the ${directory} directory`, async (t) => {
-        mockEnv(t, 'PATH', searchPath)
+      await t.test(`${entry} uses ${directory}`, async (t) => {
+        mockEnv(t, 'PATH', `${relative}/${entry}:${root}/fallback`)
         const proc = spawk.spawn(path.join(root, directory, 'runner'), ['-c', 'echo'])
         await promiseSpawnMock('echo', [], { shell: 'runner', cwd: root })
         t.ok(proc.called)
@@ -169,14 +171,20 @@ t.test('shell interpreter resolution', (t) => {
 
   t.test('reports unexpected filesystem errors during POSIX shell lookup', async (t) => {
     mockPlatform(t, 'linux')
-    mockEnv(t, 'PATH', 'inaccessible/..:unreadable/..:/next')
+    mockEnv(t, 'PATH', 'dir/../file:inaccessible/..:unreadable/..:/next')
     const denied = Object.assign(new Error('permission denied'), { code: 'EACCES' })
     const ioError = Object.assign(new Error('I/O error'), { code: 'EIO' })
     const native = dir => {
+      if (dir === 'dir/../file') {
+        return '/file'
+      }
       throw dir === 'inaccessible/..' ? denied : ioError
     }
     const promiseSpawnMock = t.mock('../lib/index.js', {
-      fs: { realpathSync: { native } },
+      fs: {
+        statSync: dir => ({ isDirectory: () => dir !== 'dir/../file' }),
+        realpathSync: { native },
+      },
       which: { sync: () => t.fail('unexpected executable lookup') },
     })
     const p = promiseSpawnMock('echo', [], { shell: 'runner' })
