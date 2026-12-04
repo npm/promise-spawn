@@ -1,5 +1,12 @@
 # Changelog
 
+## [10.0.2](https://github.com/npm/promise-spawn/compare/v10.0.1...v10.0.2) (2026-12-01)
+### Bug Fixes
+* [`ffd79a0`](https://github.com/npm/promise-spawn/commit/ffd79a0e30ac77f6ea868e29b718d2a4b3cdfa4b) [#163](https://github.com/npm/promise-spawn/pull/163) resolve the shell from a trusted PATH (#163) (@JamieMagee, @martinrrm, @Copilot)
+### Chores
+* [`dcd0227`](https://github.com/npm/promise-spawn/commit/dcd0227e9665685d8594ff73df8c7c57a5ec2bc4) [#173](https://github.com/npm/promise-spawn/pull/173) configure release branch settings (#173) (@martinrrm)
+* [`aaddc31`](https://github.com/npm/promise-spawn/commit/aaddc3180f299b082fc4875eab6ea0fe4d3d1205) [#180](https://github.com/npm/promise-spawn/pull/180) bump @npmcli/template-oss from 5.1.1 to 5.2.1 (#180) (@dependabot[bot], @martinrrm, @Copilot)
+
 ## [10.0.1](https://github.com/npm/promise-spawn/compare/v10.0.0...v10.0.1) (2026-10-12)
 ### Bug Fixes
 * [`e823469`](https://github.com/npm/promise-spawn/commit/e823469c2724902954b3afd1b3981cd76e7bcd0e) [#166](https://github.com/npm/promise-spawn/pull/166) decode escaped Windows executable tokens (#166) (@martinrrm, @Copilot)
