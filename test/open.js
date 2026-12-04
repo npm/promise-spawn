@@ -3,8 +3,10 @@
 const spawk = require('spawk')
 const t = require('tap')
 const os = require('node:os')
+const path = require('path')
 
-const promiseSpawn = require('../lib/index.js')
+const mocks = { which: { sync: cmd => path.win32.basename(cmd) } }
+const promiseSpawn = t.mock('../lib/index.js', mocks)
 
 spawk.preventUnmatched()
 t.afterEach(() => {
@@ -161,6 +163,7 @@ t.test('process.platform === linux', (t) => {
 
   t.test('when os.release() includes Microsoft treats as WSL', async (t) => {
     const promiseSpawnMock = t.mock('../lib/index.js', {
+      ...mocks,
       os: {
         release: () => 'Microsoft',
       },
@@ -185,6 +188,7 @@ t.test('process.platform === linux', (t) => {
 
   t.test('when os.release() includes microsoft treats as WSL', async (t) => {
     const promiseSpawnMock = t.mock('../lib/index.js', {
+      ...mocks,
       os: {
         release: () => 'microsoft',
       },

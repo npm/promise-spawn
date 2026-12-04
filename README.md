@@ -58,6 +58,10 @@ spawned process.
   the system default shell is used. If a String, that specific shell is used.
   When a shell is used, the given command runs from within that shell by
   concatenating the command and its escaped arguments and running the result.
+  For a bare shell name, lookup uses the parent process's `PATH`
+  (`process.env.PATH`), not `opts.env.PATH`. Relative entries resolve against
+  `process.cwd()`, not `opts.cwd`. If no shell is found, the promise rejects
+  with `ENOENT`.
   This option is _not_ passed through to `child_process.spawn`.
 - Any other options for `child_process.spawn` can be passed as well.
 
