@@ -6,7 +6,7 @@ const os = require('os')
 const path = require('path')
 const { once } = require('events')
 const {
-  copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync,
+  copyFileSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync,
   writeFileSync,
 } = require('fs')
 const { Worker } = require('worker_threads')
@@ -566,11 +566,7 @@ t.test('child PATH and cwd cannot select the shell in a real process', async (t)
     shell = 'cmd.exe'
     // A copy of node named cmd.exe; NODE_OPTIONS makes it write the marker if run.
     const fake = path.join(evil, 'cmd.exe')
-    try {
-      linkSync(realpathSync.native(process.execPath), fake)
-    } catch {
-      copyFileSync(process.execPath, fake)
-    }
+    copyFileSync(process.execPath, fake)
     const hook = path.join(evil, 'hook.js').replace(/\\/g, '/')
     writeFileSync(hook, `require('fs').writeFileSync(${JSON.stringify(marker)}, 'fake')
 process.exit(0)
@@ -598,6 +594,35 @@ t.test('cmd', (t) => {
       .stdout(Buffer.from('hello\n'))
 
     const result = await promiseSpawn('echo', ['hello'], { shell: 'cmd.exe' })
+    t.hasStrict(result, {
+      code: 0,
+      signal: undefined,
+      stdout: 'hello',
+      stderr: '',
+    })
+
+    t.ok(proc.called)
+  })
+
+  t.test('falls back to the bare initial cmd when it cannot be resolved', async (t) => {
+    const promiseSpawnMock = t.mock('../lib/index.js', {
+      which: {
+        sync: (key) => {
+          if (key !== 'nope') {
+            return path.win32.basename(key)
+          }
+          throw new Error('not found')
+        },
+      },
+    })
+
+    const proc = spawk.spawn('cmd.exe', ['/d', '/s', '/c', 'nope hello'], {
+      shell: false,
+      windowsVerbatimArguments: true,
+    })
+      .stdout(Buffer.from('hello\n'))
+
+    const result = await promiseSpawnMock('nope', ['hello'], { shell: 'cmd.exe' })
     t.hasStrict(result, {
       code: 0,
       signal: undefined,
