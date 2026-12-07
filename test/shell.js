@@ -817,7 +817,7 @@ t.test('cmd', (t) => {
           }
           t.equal(key, 'dir')
           t.equal(opts.path, PATH)
-          t.equal(opts.pathext, PATHEXT)
+          t.equal(opts.pathExt, PATHEXT)
           return 'dir.exe'
         },
       },
@@ -857,7 +857,7 @@ t.test('cmd', (t) => {
           }
           t.equal(key, 'dir')
           t.equal(opts.path, PATH)
-          t.equal(opts.pathext, PATHEXT)
+          t.equal(opts.pathExt, PATHEXT)
           return 'dir.exe'
         },
       },
