@@ -523,6 +523,35 @@ t.test('Windows shell interpreter resolution', (t) => {
 t.test('cmd', (t) => {
   mockPlatform(t, 'win32')
 
+  for (const shell of [
+    'C:/Windows/System32/cmd.exe',
+    'C:\\Windows\\System32/cmd.exe',
+    'C:/Windows/System32/CMD.EXE',
+    'C:/Windows/System32/cmd',
+    'C:\\Windows\\System32\\cmd.exe',
+  ]) {
+    for (const extension of ['exe', 'cmd', 'bat']) {
+      t.test(`${shell} escapes arguments for .${extension}`, async (t) => {
+        const promiseSpawnMock = t.mock('../lib/index.js', {
+          which: {
+            sync: () => `tool.${extension}`,
+          },
+        })
+        const script = extension === 'exe'
+          ? 'tool ^"hello^ world^"'
+          : 'tool ^^^"hello^^^ world^^^"'
+        const proc = spawk.spawn(shell.replace(/\//g, '\\'), ['/d', '/s', '/c', script], {
+          shell: false,
+          windowsVerbatimArguments: true,
+        }).stdout(Buffer.from('hello world\n'))
+
+        const result = await promiseSpawnMock('tool', ['hello world'], { shell })
+        t.equal(result.stdout, 'hello world')
+        t.ok(proc.called)
+      })
+    }
+  }
+
   for (const shell of ['cmd', 'cmd.exe']) {
     t.test(`keeps cmd syntax when ${shell} resolves to a POSIX path`, async (t) => {
       mockPlatform(t, 'linux')
