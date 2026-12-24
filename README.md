@@ -44,11 +44,12 @@ set to `true`, these will be strings.  Otherwise they will be Buffer
 objects.
 
 For piped input, `promise.stdin` is the writable stream at
-`promise.process.stdin`. If shell lookup fails, the process destroys piped
-stdin before emitting `error`. A deferred `stdin.end(input, callback)` then
-reports `ERR_STREAM_DESTROYED` to the callback. Piped stdout and stderr end
-without data. Non-piped handles are `null`. The process emits the same error
-that rejects the promise, then `exit`, and emits `close` after its pipes close.
+`promise.process.stdin`. If shell lookup fails, or an argument cannot be
+passed to the shell, the process destroys piped stdin before emitting `error`.
+A deferred `stdin.end(input, callback)` then reports `ERR_STREAM_DESTROYED` to
+the callback. Piped stdout and stderr end without data. Non-piped handles are
+`null`. The process emits the same error that rejects the promise, then
+`exit`, and emits `close` after its pipes close.
 
 #### Options
 
@@ -73,8 +74,10 @@ that rejects the promise, then `exit`, and emits `close` after its pipes close.
   literal. Lookup tries `.COM` then `.EXE` in each listed directory. Commands
   inside `cmd.exe` still use `PATHEXT`.
   For a bare shell name, the promise rejects with `ENOENT` if the parent
-  `PATH` is unset, empty, or contains no matching executable. This option is
-  _not_ passed through to `child_process.spawn`.
+  `PATH` is unset, empty, or contains no matching executable. `cmd.exe` has no
+  way to receive a line break in an argument, so with that shell the promise
+  rejects with `ERR_INVALID_ARG_VALUE` if an argument contains `\r` or `\n`.
+  This option is _not_ passed through to `child_process.spawn`.
 - Any other options for `child_process.spawn` can be passed as well.
 
 ### `promiseSpawn.open(arg, opts, extra)` -> `Promise`

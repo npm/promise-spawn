@@ -562,6 +562,24 @@ t.test('cmd', (t) => {
     t.ok(proc.called)
   })
 
+  t.test('rejects without running anything when an argument has a line break', async (t) => {
+    for (const lineBreak of ['\n', '\r\n', '\r']) {
+      const args = [`hello${lineBreak}world`, '--dry-run']
+      // any spawn would fail this test, because spawk does not expect one
+      const promise = promiseSpawn('echo', args, { shell }, { extra: 'property' })
+      await t.rejects(promise, {
+        name: 'TypeError',
+        code: 'ERR_INVALID_ARG_VALUE',
+        message: 'Arguments cannot contain line breaks when the shell is cmd.exe',
+        cmd: 'echo',
+        args,
+        stdout: '',
+        stderr: '',
+        extra: 'property',
+      }, `expected ${JSON.stringify(args[0])} to be rejected`)
+    }
+  })
+
   t.test('falls back to the bare initial cmd when it cannot be resolved', async (t) => {
     const promiseSpawnMock = t.mock('../lib/index.js', {
       which: {
