@@ -98,6 +98,19 @@ t.test('cmd', (t) => {
     t.equal(escape.cmd(input, double), expectation, msg)
   }
 
+  t.test('refuses line breaks', async (t) => {
+    const inputs = ['\n', '\r', 'hello\nworld', 'hello\r\nworld', 'hello\rworld', 'hello world\n']
+    for (const input of inputs) {
+      for (const double of [false, true]) {
+        t.throws(() => escape.cmd(input, double), {
+          name: 'TypeError',
+          code: 'ERR_INVALID_ARG_VALUE',
+          message: 'Arguments cannot contain line breaks when the shell is cmd.exe',
+        }, `expected to${double ? ' double' : ''} refuse ${JSON.stringify(input)}`)
+      }
+    }
+  })
+
   t.test('integration', { skip: !isWindows && 'Windows only' }, async (t) => {
     const dir = t.testdir()
     const shimFile = join(dir, 'shim.cmd')
